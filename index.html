@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intersection of Logic and Feeling</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js for the dynamic fusion effect -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Google Fonts: Inter for general text, Fira Code for programming, Playfair Display for art feel -->
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@300;400;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden; /* Hide scrollbars to focus on the full-screen experience */
+            background-color: #1a1a1a; /* Dark charcoal/grid base */
+            color: #e5e5e5;
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Subtle grid background simulating IDE/Tech environment */
+        .bg-grid {
+            background-image: 
+                linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        /* The container for the Three.js canvas */
+        #fusion-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10; /* Above background, below UI elements */
+            pointer-events: none; /* Let clicks pass through to underlying elements if needed, though we will handle some interaction in JS */
+        }
+
+        /* Typography */
+        .font-code { font-family: 'Fira Code', monospace; }
+        .font-art { font-family: 'Playfair Display', serif; }
+
+        /* Glowing effect for code highlights */
+        .glow-green { text-shadow: 0 0 8px rgba(34, 197, 94, 0.6); color: #4ade80; }
+        .glow-blue { text-shadow: 0 0 8px rgba(59, 130, 246, 0.6); color: #60a5fa; }
+
+        /* Interactive Element Styling */
+        .interactive-zone {
+            transition: all 0.4s ease;
+            cursor: pointer;
+            position: relative;
+            z-index: 20;
+            background: rgba(26, 26, 26, 0.6);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .interactive-zone:hover {
+            border-color: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 10px 30px -10px rgba(0,0,0,0.5);
+            transform: translateY(-2px);
+        }
+
+        /* Cinematic Lighting Overlay */
+        .cinematic-overlay {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 30% 40%, rgba(200, 150, 100, 0.05) 0%, transparent 40%), /* Warm light on Art side */
+                        radial-gradient(circle at 70% 60%, rgba(100, 150, 255, 0.05) 0%, transparent 40%); /* Cool light on Tech side */
+            pointer-events: none;
+            z-index: 15;
+        }
+
+        /* Animations */
+        @keyframes fade-in-up {
+            0% { opacity: 0; transform: translateY(20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in-up { animation: fade-in-up 1s ease-out forwards; }
+        
+        /* Floating photo animation */
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(-2deg); }
+            50% { transform: translateY(-10px) rotate(1deg); }
+            100% { transform: translateY(0px) rotate(-2deg); }
+        }
+        .animate-float { animation: float 6s ease-in-out infinite; }
+        
+        /* Typing cursor effect */
+        @keyframes blink { 50% { opacity: 0; } }
+        .cursor-blink { animation: blink 1s step-end infinite; border-right: 2px solid #4ade80; }
+    </style>
+</head>
+<body class="bg-grid relative h-screen w-screen overflow-hidden flex flex-col items-center justify-center">
+
+    <!-- WebGL Canvas for the interactive connecting lines -->
+    <canvas id="fusion-canvas"></canvas>
+    
+    <!-- Cinematic Lighting Overlay -->
+    <div class="cinematic-overlay"></div>
+
+    <!-- Header / Message -->
+    <div class="absolute top-10 left-0 w-full text-center z-30 animate-fade-in-up" style="animation-delay: 0.2s;">
+        <h1 class="text-xl md:text-2xl font-light tracking-widest text-gray-300 font-art uppercase">
+            LOG: The intersection of logic and feeling.
+        </h1>
+        <p class="text-xs md:text-sm text-gray-500 mt-2 font-code">Coding the stories, playing the light.</p>
+    </div>
+
+    <!-- Main Content Grid -->
+    <main class="w-full h-full max-w-7xl mx-auto px-8 flex flex-col md:flex-row items-center justify-between z-20 relative">
+        
+        <!-- Left Section: Art & Emotion -->
+        <section id="art-section" class="interactive-zone w-full md:w-5/12 h-[60vh] rounded-2xl p-6 flex flex-col relative animate-fade-in-up group" style="animation-delay: 0.4s;">
+            <div class="absolute top-4 left-4 text-xs font-art text-gray-400 italic">Emotion.img // Analog.wav</div>
+            
+            <div class="flex-1 flex flex-col items-center justify-center relative mt-8">
+                <!-- Floating Photos -->
+                <div class="relative w-full h-48 flex justify-center items-center mb-12">
+                    <div class="w-32 h-40 bg-gray-800 p-2 shadow-2xl animate-float absolute z-20 transform -rotate-6 rounded-sm border border-gray-700" style="left: 10%;">
+                        <!-- Placeholder for photo -->
+                        <div class="w-full h-full bg-[#3a2f2a] overflow-hidden flex flex-col">
+                            <div class="flex-1 bg-[url('https://placehold.co/200x250/2a1f1a/a89f91?text=Vintage+Landscape')] bg-cover bg-center"></div>
+                            <div class="h-6 bg-white flex items-center justify-center"><span class="text-[8px] text-black font-art">Summer '23</span></div>
+                        </div>
+                    </div>
+                    <div class="w-40 h-48 bg-gray-800 p-2 shadow-2xl animate-float absolute z-10 rounded-sm border border-gray-700" style="animation-delay: 1s; left: 40%;">
+                        <div class="w-full h-full bg-[#2a303c] overflow-hidden flex flex-col">
+                            <div class="flex-1 bg-[url('https://placehold.co/240x300/1a202c/718096?text=Street+Photography')] bg-cover bg-center"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Guitar Mockup (Using CSS/SVG abstraction for style) -->
+                <div class="w-full max-w-[200px] mt-auto">
+                    <svg viewBox="0 0 100 300" class="w-full h-auto drop-shadow-2xl opacity-80 group-hover:opacity-100 transition-opacity duration-300">
+                        <defs>
+                            <linearGradient id="guitarBody" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#8B4513;stop-opacity:1" /> <!-- Vintage Brown -->
+                                <stop offset="100%" style="stop-color:#2A1608;stop-opacity:1" />
+                            </linearGradient>
+                        </defs>
+                        <!-- Neck -->
+                        <rect x="42" y="20" width="16" height="150" fill="#d4a373" />
+                        <!-- Frets -->
+                        <line x1="42" y1="40" x2="58" y2="40" stroke="#333" stroke-width="1"/>
+                        <line x1="42" y1="60" x2="58" y2="60" stroke="#333" stroke-width="1"/>
+                        <line x1="42" y1="80" x2="58" y2="80" stroke="#333" stroke-width="1"/>
+                        <!-- Body -->
+                        <path d="M 30 150 C 10 160, 0 200, 20 250 C 30 280, 70 280, 80 250 C 100 200, 90 160, 70 150 Z" fill="url(#guitarBody)" />
+                        <!-- Pickguard -->
+                        <path d="M 35 170 C 25 180, 20 220, 35 240 C 45 250, 60 250, 70 230 C 80 200, 70 180, 60 170 Z" fill="#fdfbd4" opacity="0.9" />
+                        <!-- Pickups -->
+                        <rect x="40" y="190" width="20" height="5" fill="#333" rx="2" />
+                        <rect x="40" y="210" width="20" height="5" fill="#333" rx="2" />
+                        <!-- Strings -->
+                        <line x1="45" y1="10" x2="45" y2="230" stroke="#e0e0e0" stroke-width="0.5"/>
+                        <line x1="48" y1="10" x2="48" y2="230" stroke="#e0e0e0" stroke-width="0.5"/>
+                        <line x1="52" y1="10" x2="52" y2="230" stroke="#e0e0e0" stroke-width="0.5"/>
+                        <line x1="55" y1="10" x2="55" y2="230" stroke="#e0e0e0" stroke-width="0.5"/>
+                    </svg>
+                </div>
+            </div>
+            
+            <!-- Contextual Info Display -->
+            <div class="absolute bottom-4 left-4 right-4 h-12 bg-black/40 rounded overflow-hidden flex items-center px-4 font-code text-xs text-gray-400 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                <span id="art-info">Waiting for interaction...</span>
+            </div>
+        </section>
+
+        <!-- Right Section: Tech & Logic -->
+        <section id="tech-section" class="interactive-zone w-full md:w-5/12 h-[60vh] rounded-2xl p-6 flex flex-col relative animate-fade-in-up mt-8 md:mt-0 group" style="animation-delay: 0.6s;">
+            <div class="absolute top-4 right-4 text-xs font-code text-gray-400">~/workspace/logic.ts</div>
+            
+            <div class="flex-1 flex flex-col items-center justify-center relative mt-8">
+                <!-- Monitor Mockup -->
+                <div class="w-full h-full max-h-[350px] bg-[#1e1e1e] rounded-lg border-2 border-gray-800 shadow-2xl flex flex-col overflow-hidden relative">
+                    <!-- Editor Header -->
+                    <div class="h-6 bg-[#2d2d2d] w-full flex items-center px-3 gap-2">
+                        <div class="w-2.5 h-2.5 rounded-full bg-red-500"></div>
+                        <div class="w-2.5 h-2.5 rounded-full bg-yellow-500"></div>
+                        <div class="w-2.5 h-2.5 rounded-full bg-green-500"></div>
+                        <span class="ml-2 text-[10px] text-gray-400 font-code">main.ts - VS Code</span>
+                    </div>
+                    <!-- Editor Content -->
+                    <div class="p-4 font-code text-xs leading-relaxed text-gray-300 flex-1 overflow-hidden">
+                        <div class="flex"><span class="text-gray-500 w-6 text-right mr-4 select-none">1</span><span class="text-[#c678dd]">import</span> { <span class="text-[#e06c75]">Emotion</span>, <span class="text-[#e06c75]">Sound</span> } <span class="text-[#c678dd]">from</span> <span class="text-[#98c379]">'@core/analog'</span>;</div>
+                        <div class="flex"><span class="text-gray-500 w-6 text-right mr-4 select-none">2</span><span class="text-[#c678dd]">import</span> { <span class="text-[#e06c75]">Logic</span>, <span class="text-[#e06c75]">Structure</span> } <span class="text-[#c678dd]">from</span> <span class="text-[#98c379]">'@core/digital'</span>;</div>
+                        <div class="flex"><span class="text-gray-500 w-6 text-right mr-4 select-none">3</span></div>
+                        <div class="flex"><span class="text-gray-500 w-6 text-right mr-4 select-none">4</span><span class="text-[#56b6c2]">const</span> <span class="text-[#e5c07b]">synthesize</span> = (<span class="text-[#d19a66]">art</span>: Emotion, <span class="text-[#d19a66]">tech</span>: Logic) <span class="text-[#56b6c2]">=></span> {</div>
+                        <div class="flex"><span class="text-gray-500 w-6 text-right mr-4 select-none">5</span>&nbsp;&nbsp;<span class="text-[#c678dd]">try</span> {</div>
+                        <div class="flex"><span class="text-gray-500 w-6 text-right mr-4 select-none">6</span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="text-[#56b6c2]">const</span> harmony = <span class="text-[#e5c07b]">blend</span>(art, tech);</div>
+                        <div class="flex"><span class="text-gray-500 w-6 text-right mr-4 select-none">7</span>&nbsp;&nbsp;&nbsp;&nbsp;console.<span class="text-[#56b6c2]">log</span>(<span class="text-[#98c379]">'Creating new reality...'</span>);</div>
+                        <div class="flex"><span class="text-gray-500 w-6 text-right mr-4 select-none">8</span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="text-[#c678dd]">return</span> harmony.<span class="text-[#61afef]">render</span>();</div>
+                        <div class="flex"><span class="text-gray-500 w-6 text-right mr-4 select-none">9</span>&nbsp;&nbsp;} <span class="text-[#c678dd]">catch</span> (e) {</div>
+                        <div class="flex"><span class="text-gray-500 w-6 text-right mr-4 select-none">10</span>&nbsp;&nbsp;&nbsp;&nbsp;console.<span class="text-[#e06c75]">error</span>(<span class="text-[#98c379]">'Disruption detected.'</span>);</div>
+                        <div class="flex"><span class="text-gray-500 w-6 text-right mr-4 select-none">11</span>&nbsp;&nbsp;}</div>
+                        <div class="flex cursor-blink"><span class="text-gray-500 w-6 text-right mr-4 select-none">12</span>};</div>
+                    </div>
+                    
+                    <!-- Dynamic Code Highlight Overlay (triggered via JS) -->
+                    <div id="code-overlay" class="absolute inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-6 opacity-0 transition-opacity duration-300 pointer-events-none">
+                        <div id="code-overlay-text" class="font-code text-sm glow-green text-center">
+                            // Processing visual input...
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Desk Accessories -->
+                <div class="w-full flex justify-center gap-6 mt-4">
+                    <!-- Keyboard representation -->
+                    <div class="w-32 h-10 bg-[#252526] rounded border-b-4 border-gray-800 shadow-inner grid grid-cols-8 grid-rows-3 gap-[2px] p-1">
+                        <!-- Tiny keys -->
+                        <!-- Row 1 -->
+                        <div class="bg-[#3e3e42] rounded-sm"></div><div class="bg-[#3e3e42] rounded-sm"></div><div class="bg-[#3e3e42] rounded-sm"></div><div class="bg-[#3e3e42] rounded-sm"></div><div class="bg-[#3e3e42] rounded-sm"></div><div class="bg-[#3e3e42] rounded-sm"></div><div class="bg-[#3e3e42] rounded-sm"></div><div class="bg-[#3e3e42] rounded-sm"></div>
+                        <!-- Row 2 -->
+                        <div class="bg-[#3e3e42] rounded-sm"></div><div class="bg-[#3e3e42] rounded-sm"></div><div class="bg-[#3e3e42] rounded-sm col-span-2"></div><div class="bg-[#3e3e42] rounded-sm"></div><div class="bg-[#3e3e42] rounded-sm"></div><div class="bg-[#3e3e42] rounded-sm"></div>
+                        <!-- Row 3 -->
+                        <div class="bg-[#3e3e42] rounded-sm col-span-3"></div><div class="bg-[#3e3e42] rounded-sm col-span-5 bg-blue-900/30"></div>
+                    </div>
+                    <!-- Headphones -->
+                    <div class="w-12 h-12 border-4 border-gray-600 rounded-t-full relative">
+                        <div class="absolute -bottom-2 -left-2 w-4 h-6 bg-gray-800 rounded-full"></div>
+                        <div class="absolute -bottom-2 -right-2 w-4 h-6 bg-gray-800 rounded-full"></div>
+                    </div>
+                </div>
+            </div>
+            
+             <!-- Contextual Info Display -->
+             <div class="absolute bottom-4 left-4 right-4 h-12 bg-black/40 rounded overflow-hidden flex items-center px-4 font-art text-xs text-gray-400 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                <span id="tech-info">Awaiting compilation...</span>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        window.onload = function() {
+            // === THREE.JS SETUP FOR FUSION EFFECT ===
+            const canvas = document.getElementById('fusion-canvas');
+            const scene = new THREE.Scene();
+            
+            // Camera setup
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 50;
+
+            // Renderer setup
+            const renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+
+            // Objects: Particles and connecting lines
+            const particleCount = 150;
+            const particlesGeometry = new THREE.BufferGeometry();
+            const particlesMaterial = new THREE.PointsMaterial({
+                color: 0x88ccff, // Slightly cool white/blue
+                size: 0.5,
+                transparent: true,
+                opacity: 0.6,
+                blending: THREE.AdditiveBlending
+            });
+
+            const particlePositions = new Float32Array(particleCount * 3);
+            const particleVelocities = [];
+
+            // Initialize particles primarily around the center, slightly spread out
+            for(let i = 0; i < particleCount * 3; i+=3) {
+                // Spread across x and y, limited z
+                particlePositions[i] = (Math.random() - 0.5) * 60;     // x
+                particlePositions[i+1] = (Math.random() - 0.5) * 40;   // y
+                particlePositions[i+2] = (Math.random() - 0.5) * 10;   // z
+
+                // Add random velocity for gentle drift
+                particleVelocities.push({
+                    x: (Math.random() - 0.5) * 0.05,
+                    y: (Math.random() - 0.5) * 0.05
+                });
+            }
+
+            particlesGeometry.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3));
+            const particleSystem = new THREE.Points(particlesGeometry, particlesMaterial);
+            scene.add(particleSystem);
+
+            // Lines to connect particles (circuit/network effect)
+            const linesMaterial = new THREE.LineBasicMaterial({
+                color: 0x4ade80, // Neon green hint
+                transparent: true,
+                opacity: 0.1,
+                blending: THREE.AdditiveBlending
+            });
+            // We'll update the geometry in the render loop based on distance
+            let linesGeometry = new THREE.BufferGeometry();
+            let linesMesh = new THREE.LineSegments(linesGeometry, linesMaterial);
+            scene.add(linesMesh);
+
+
+            // Mouse tracking
+            const mouse = new THREE.Vector2(0, 0);
+            const targetMouse = new THREE.Vector2(0, 0);
+            
+            // DOM Elements for interaction
+            const artSection = document.getElementById('art-section');
+            const techSection = document.getElementById('tech-section');
+            const artInfo = document.getElementById('art-info');
+            const techInfo = document.getElementById('tech-info');
+            const codeOverlay = document.getElementById('code-overlay');
+            const codeOverlayText = document.getElementById('code-overlay-text');
+            
+            // State
+            let currentFocus = 'none'; // 'art', 'tech', 'none'
+
+            document.addEventListener('mousemove', (event) => {
+                // Normalize mouse coordinates for Three.js (-1 to +1)
+                targetMouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+                targetMouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+            });
+
+            // Hover interactions - Bridging the gap
+            artSection.addEventListener('mouseenter', () => {
+                currentFocus = 'art';
+                artInfo.innerHTML = "Extracting color palette and composition...";
+                // Tech reacts to art
+                codeOverlay.style.opacity = '1';
+                codeOverlayText.innerHTML = "import { processImage } from 'vision';<br/>const data = analyze(img);";
+                codeOverlayText.className = "font-code text-sm glow-blue text-center"; // Change glow
+                // Change particle color towards warm
+                particlesMaterial.color.setHex(0xd4a373);
+                linesMaterial.color.setHex(0xd4a373);
+            });
+
+            artSection.addEventListener('mouseleave', () => {
+                resetFocus();
+            });
+
+            techSection.addEventListener('mouseenter', () => {
+                currentFocus = 'tech';
+                techInfo.innerHTML = "Executing visual generation algorithms...";
+                // Art reacts to tech
+                const photos = artSection.querySelectorAll('.animate-float');
+                photos.forEach(p => p.style.filter = 'sepia(80%) hue-rotate(90deg) blur(1px)'); // Glitchy/Digital effect on photos
+                
+                // Change particle color towards tech green
+                particlesMaterial.color.setHex(0x4ade80);
+                linesMaterial.color.setHex(0x4ade80);
+            });
+
+            techSection.addEventListener('mouseleave', () => {
+                resetFocus();
+                const photos = artSection.querySelectorAll('.animate-float');
+                photos.forEach(p => p.style.filter = 'none');
+            });
+
+            function resetFocus() {
+                currentFocus = 'none';
+                codeOverlay.style.opacity = '0';
+                particlesMaterial.color.setHex(0x88ccff); // Reset to base cool color
+                linesMaterial.color.setHex(0x4ade80); // Reset lines to green
+            }
+
+            // Window resize handler
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+
+            function animate() {
+                requestAnimationFrame(animate);
+
+                // Smooth mouse interpolation (easing)
+                mouse.x += (targetMouse.x - mouse.x) * 0.05;
+                mouse.y += (targetMouse.y - mouse.y) * 0.05;
+
+                const positions = particleSystem.geometry.attributes.position.array;
+                
+                // Map mouse position to scene coordinates roughly
+                const mouseSceneX = mouse.x * 35;
+                const mouseSceneY = mouse.y * 25;
+
+                const linePositions = [];
+
+                for (let i = 0; i < particleCount; i++) {
+                    const i3 = i * 3;
+                    
+                    // Natural drift
+                    positions[i3] += particleVelocities[i].x;
+                    positions[i3+1] += particleVelocities[i].y;
+
+                    // Boundary check and bounce
+                    if (Math.abs(positions[i3]) > 35) particleVelocities[i].x *= -1;
+                    if (Math.abs(positions[i3+1]) > 25) particleVelocities[i].y *= -1;
+
+                    // Attraction to mouse/cursor (The Fusion Point)
+                    const dx = mouseSceneX - positions[i3];
+                    const dy = mouseSceneY - positions[i3+1];
+                    const distToMouse = Math.sqrt(dx*dx + dy*dy);
+                    
+                    // If close to cursor, pull towards it slightly
+                    if (distToMouse < 15) {
+                        positions[i3] += dx * 0.01;
+                        positions[i3+1] += dy * 0.01;
+                    }
+
+                    // Check distance to other particles to form connections (circuitry)
+                    for (let j = i + 1; j < particleCount; j++) {
+                        const j3 = j * 3;
+                        const dx_p = positions[i3] - positions[j3];
+                        const dy_p = positions[i3+1] - positions[j3+1];
+                        const dist_p = Math.sqrt(dx_p*dx_p + dy_p*dy_p);
+
+                        // If particles are close, draw a line
+                        if (dist_p < 6) {
+                            linePositions.push(
+                                positions[i3], positions[i3+1], positions[i3+2],
+                                positions[j3], positions[j3+1], positions[j3+2]
+                            );
+                        }
+                    }
+                }
+
+                particleSystem.geometry.attributes.position.needsUpdate = true;
+
+                // Update lines geometry
+                linesMesh.geometry.dispose(); // Clean up old geometry
+                linesMesh.geometry = new THREE.BufferGeometry();
+                linesMesh.geometry.setAttribute('position', new THREE.Float32BufferAttribute(linePositions, 3));
+                
+                // Adjust line opacity based on focus
+                if (currentFocus !== 'none') {
+                    linesMaterial.opacity = 0.3; // Brighter connections when interacting
+                } else {
+                    linesMaterial.opacity = 0.1;
+                }
+
+                // Slight camera sway
+                camera.position.x = mouse.x * 2;
+                camera.position.y = mouse.y * 2;
+                camera.lookAt(scene.position);
+
+                renderer.render(scene, camera);
+            }
+
+            // Start animation loop
+            animate();
+        };
+    </script>
+</body>
+</html>
